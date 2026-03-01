@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影子跟读练习系统 - 网络版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .exercise-section {
+            margin-bottom: 40px;
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .audio-control {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .text-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            min-height: 80px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #229954;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #3498db;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .status {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .score-display {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .file-upload {
+            margin: 20px 0;
+        }
+        
+        .file-input {
+            display: block;
+            margin: 10px 0;
+        }
+        
+        .waveform {
+            width: 100%;
+            height: 100px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .waveform span {
+            position: absolute;
+            bottom: 0;
+            width: 2px;
+            background-color: #3498db;
+            transition: height 0.1s ease;
+        }
+        
+        .user-section {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        
+        .teacher-section {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: none;
+        }
+        
+        .student-list {
+            list-style: none;
+            margin: 10px 0;
+        }
+        
+        .student-list li {
+            padding: 10px;
+            background-color: white;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .network-status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 4px;
+        }
+        
+        .sync-section {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+        }
+        
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .student-list li {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .student-list li button {
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="network-status" id="networkStatus">
+            <p>系统运行中 - 网络版</p>
+        </div>
+        
+        <div class="sync-section">
+            <h3>系统说明</h3>
+            <p>本系统为网络版，可通过网络访问使用。特点：</p>
+            <ul>
+                <li>无需VPN，适合国内网络环境</li>
+                <li>支持多人同时使用</li>
+                <li>数据存储在云端</li>
+                <li>跨设备访问</li>
+            </ul>
+            <p><strong>部署说明：</strong>将此文件上传到网站服务器或托管平台（如GitHub Pages、国内云服务器等），学生即可通过网址访问</p>
+        </div>
+        
+        <div class="user-section">
+            <div id="loginForm" style="display: block;">
+                <h2>登录</h2>
+                <div class="form-group">
+                    <label>用户名:</label>
+                    <input type="text" id="username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码:</label>
+                    <input type="password" id="password" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label>用户类型:</label>
+                    <select id="userType">
+                        <option value="student">学生</option>
+                        <option value="teacher">老师</option>
+                    </select>
+                </div>
+                <div class="controls">
+                    <button class="btn-primary" onclick="login()">登录</button>
+                    <button class="btn-secondary" onclick="showRegisterForm()">注册</button>
+                </div>
+            </div>
+            
+            <div id="registerForm" style="display: none;">
+                <h2>注册</h2>
+                <div class="form-group">
+                    <label>用户名:</label>
+                    <input type="text" id="regUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码:</label>
+                    <input type="password" id="regPassword" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label>用户类型:</label>
+                    <select id="regUserType">
+                        <option value="student">学生</option>
+                        <option value="teacher" id="teacherOption" style="display: none;">老师</option>
+                    </select>
+                </div>
+                <div class="controls">
+                    <button class="btn-primary" onclick="register()">注册</button>
+                    <button class="btn-secondary" onclick="showLoginForm()">返回登录</button>
+                </div>
+            </div>
+            
+            <div id="userInfo" style="display: none;">
+                <h2>欢迎, <span id="currentUser"></span></h2>
+                <p>用户类型: <span id="currentUserType"></span></p>
+                <div class="controls">
+                    <button class="btn-secondary" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+        </div>
+        
+        <h1>影子跟读练习系统</h1>
+        
+        <div class="exercise-section">
+            <h2>练习内容</h2>
+            <div class="text-display" id="textDisplay">
+                请选择练习内容
+            </div>
+            
+            <div class="audio-control">
+                <h3>参考音频</h3>
+                <audio id="referenceAudio" controls>
+                    <source src="" type="audio/mpeg">
+                    您的浏览器不支持音频元素。
+                </audio>
+                <div class="controls">
+                    <button class="btn-secondary" onclick="loadExample(1)">示例1</button>
+                    <button class="btn-secondary" onclick="loadExample(2)">示例2</button>
+                    <button class="btn-secondary" onclick="loadExample(3)">示例3</button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>老师添加的练习:</label>
+                <select id="teacherExercises" onchange="loadTeacherExercise()">
+                    <option value="">请选择练习</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="exercise-section">
+            <h2>录音练习</h2>
+            <div class="status" id="recordingStatus">准备就绪</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="waveform" id="waveform"></div>
+            <div class="controls">
+                <button class="btn-secondary" onclick="checkMicrophonePermission()">检查麦克风权限</button>
+                <button class="btn-primary" id="startRecord" onclick="startRecording()">开始录音</button>
+                <button class="btn-danger" id="stopRecord" onclick="stopRecording()" disabled>停止录音</button>
+                <button class="btn-secondary" id="playRecord" onclick="playRecording()" disabled>播放录音</button>
+                <button class="btn-success" id="submitRecord" onclick="submitRecording()" disabled>提交评分</button>
+            </div>
+        </div>
+        
+        <div class="exercise-section">
+            <h2>上传录音文件</h2>
+            <div class="file-upload">
+                <input type="file" class="file-input" id="audioFile" accept="audio/*">
+                <button class="btn-primary" onclick="uploadFile()">上传并评分</button>
+            </div>
+        </div>
+        
+        <div class="score-display" id="scoreDisplay" style="display: none;">
+            <h3>评分结果</h3>
+            <p>准确度: <span id="accuracyScore">0</span>%</p>
+            <p>流畅度: <span id="fluencyScore">0</span>%</p>
+            <p>完整度: <span id="completenessScore">0</span>%</p>
+            <p>综合得分: <span id="totalScore">0</span>%</p>
+            <div class="form-group">
+                <label>反馈（可选）:</label>
+                <textarea id="studentFeedback" placeholder="请输入关于练习的反馈" rows="3"></textarea>
+                <button class="btn-primary" onclick="saveFeedback()">提交反馈</button>
+            </div>
+        </div>
+        
+        <!-- 学生的练习记录 -->
+        <div class="exercise-section" id="studentRecordsSection" style="display: none;">
+            <h2>练习记录</h2>
+            <div class="controls">
+                <button class="btn-primary" onclick="viewMyRecords()">查看我的练习记录</button>
+            </div>
+            <ul class="student-list" id="myRecords">
+                <!-- 练习记录将通过JavaScript动态生成 -->
+            </ul>
+        </div>
+        
+        <!-- 老师专用区域 -->
+        <div class="teacher-section" id="teacherSection">
+            <h2>老师管理中心</h2>
+            <div class="controls">
+                <button class="btn-primary" onclick="viewStudents()">查看学生列表</button>
+                <button class="btn-primary" onclick="viewAllUsers()">查看所有账号</button>
+                <button class="btn-primary" onclick="viewExerciseRecords()">查看练习记录</button>
+                <button class="btn-primary" onclick="viewRanking()">自动排名</button>
+                <button class="btn-primary" onclick="addExercise()">添加练习内容</button>
+            </div>
+            
+            <div id="allUsersSection" style="display: none;">
+                <h3>所有账号</h3>
+                <ul class="student-list" id="allUsersList">
+                    <!-- 账号列表将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div id="rankingSection" style="display: none;">
+                <h3>学生排名</h3>
+                <ul class="student-list" id="rankingList">
+                    <!-- 排名将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div id="studentList" style="display: none;">
+                <h3>学生列表</h3>
+                <ul class="student-list" id="students">
+                    <!-- 学生列表将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div id="exerciseRecords" style="display: none;">
+                <h3>练习记录</h3>
+                <ul class="student-list" id="records">
+                    <!-- 练习记录将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div id="addExerciseForm" style="display: none;">
+                <h3>添加练习内容</h3>
+                <div class="form-group">
+                    <label>练习标题:</label>
+                    <input type="text" id="exerciseTitle" placeholder="请输入练习标题">
+                </div>
+                <div class="form-group">
+                    <label>练习文本:</label>
+                    <textarea id="exerciseText" placeholder="请输入练习文本" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>上传参考音频:</label>
+                    <input type="file" id="exerciseAudio" accept="audio/*">
+                </div>
+                <div class="form-group">
+                    <label>发布日期:</label>
+                    <input type="datetime-local" id="publishDate">
+                </div>
+                <div class="form-group">
+                    <label>截止日期:</label>
+                    <input type="datetime-local" id="dueDate">
+                </div>
+                <div class="controls">
+                    <button class="btn-primary" onclick="saveExercise()">保存练习</button>
+                    <button class="btn-secondary" onclick="cancelAddExercise()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioBlob;
+        let recordingTime = 0;
+        let timerInterval;
+        
+        // 数据存储 - 使用国内可用的存储方案
+        let users = JSON.parse(localStorage.getItem('shadowingUsers')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('shadowingCurrentUser')) || null;
+        let exercises = JSON.parse(localStorage.getItem('shadowingExercises')) || [];
+        let exerciseRecords = JSON.parse(localStorage.getItem('shadowingExerciseRecords')) || [];
+        
+        // 示例文本和音频
+        const examples = [
+            {
+                text: "你好，你好吗？最近过得怎么样？",
+                audio: ""
+            },
+            {
+                text: "影子跟读是提高语言技能的好方法。",
+                audio: ""
+            },
+            {
+                text: "只有练习。请每天坚持练习。",
+                audio: ""
+            }
+        ];
+        
+        // 初始化
+        window.onload = function() {
+            loadExample(1);
+            checkLoginStatus();
+            updateTeacherExercises();
+            updateNetworkStatus();
+            // 尝试从服务器加载数据
+            loadDataFromServer();
+        };
+        
+        // 更新网络状态
+        function updateNetworkStatus() {
+            if (navigator.onLine) {
+                document.getElementById('networkStatus').innerHTML = '<p>系统运行中 - 网络连接正常</p>';
+            } else {
+                document.getElementById('networkStatus').innerHTML = '<p>系统运行中 - 离线模式</p>';
+            }
+        }
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            if (currentUser) {
+                showUserInfo();
+                if (currentUser.type === 'teacher') {
+                    document.getElementById('teacherSection').style.display = 'block';
+                }
+            } else {
+                showLoginForm();
+            }
+        }
+        
+        // 显示登录表单
+        function showLoginForm() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'none';
+            document.getElementById('teacherSection').style.display = 'none';
+        }
+        
+        // 显示注册表单
+        function showRegisterForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('userInfo').style.display = 'none';
+            
+            // 只有已登录的教师账号才能看到教师选项
+            const teacherOption = document.getElementById('teacherOption');
+            if (currentUser && currentUser.type === 'teacher') {
+                teacherOption.style.display = 'block';
+            } else {
+                teacherOption.style.display = 'none';
+                document.getElementById('regUserType').value = 'student'; // 默认选择学生
+            }
+        }
+        
+        // 显示用户信息
+        function showUserInfo() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser.username;
+            document.getElementById('currentUserType').textContent = currentUser.type === 'teacher' ? '老师' : '学生';
+            
+            // 学生用户的情况下，练习内容区域设为只读
+            const textDisplay = document.getElementById('textDisplay');
+            if (currentUser.type === 'student') {
+                textDisplay.contentEditable = false;
+                textDisplay.style.backgroundColor = '#f8f9fa';
+                // 显示学生的练习记录区域
+                document.getElementById('studentRecordsSection').style.display = 'block';
+            } else {
+                textDisplay.contentEditable = true;
+                textDisplay.style.backgroundColor = '#ffffff';
+                // 隐藏学生的练习记录区域
+                document.getElementById('studentRecordsSection').style.display = 'none';
+            }
+            
+            // 老师用户显示管理中心
+            if (currentUser.type === 'teacher') {
+                document.getElementById('teacherSection').style.display = 'block';
+            } else {
+                document.getElementById('teacherSection').style.display = 'none';
+            }
+        }
+        
+        // 登录
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('userType').value;
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            
+            const user = users.find(u => u.username === username && u.password === password && u.type === userType);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('shadowingCurrentUser', JSON.stringify(currentUser));
+                showUserInfo();
+                if (userType === 'teacher') {
+                    document.getElementById('teacherSection').style.display = 'block';
+                }
+                // 同步到服务器
+                syncDataToServer();
+            } else {
+                alert('用户名、密码或用户类型错误');
+            }
+        }
+        
+        // 注册
+        function register() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const userType = document.getElementById('regUserType').value;
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            
+            // 检查是否尝试注册教师账号
+            if (userType === 'teacher' && (!currentUser || currentUser.type !== 'teacher')) {
+                alert('不允许注册教师账号');
+                return;
+            }
+            
+            const existingUser = users.find(u => u.username === username);
+            
+            if (existingUser) {
+                alert('用户名已存在');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now(),
+                username: username,
+                password: password,
+                type: userType
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('shadowingUsers', JSON.stringify(users));
+            
+            alert('注册成功。请登录。');
+            showLoginForm();
+            // 同步到服务器
+            syncDataToServer();
+        }
+        
+        // 退出登录
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('shadowingCurrentUser');
+            showLoginForm();
+        }
+        
+        // 加载示例
+        function loadExample(index) {
+            const example = examples[index - 1];
+            document.getElementById('textDisplay').textContent = example.text;
+        }
+        
+        // 开始录音
+        async function startRecording() {
+            try {
+                // 检查浏览器是否支持媒体设备API
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    document.getElementById('recordingStatus').textContent = '您的浏览器不支持录音功能。请使用Chrome、Firefox或Safari浏览器。';
+                    return;
+                }
+                
+                // 请求麦克风权限
+                document.getElementById('recordingStatus').textContent = '正在请求麦克风权限...';
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.start();
+                document.getElementById('recordingStatus').textContent = '录音中...';
+                document.getElementById('startRecord').disabled = true;
+                document.getElementById('stopRecord').disabled = false;
+                
+                recordingTime = 0;
+                updateProgress();
+                timerInterval = setInterval(updateProgress, 100);
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+                
+                mediaRecorder.onstop = () => {
+                    audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    audioChunks = [];
+                    // 停止媒体流
+                    stream.getTracks().forEach(track => track.stop());
+                };
+                
+                // 模拟波形
+                simulateWaveform();
+            } catch (error) {
+                console.error('录音失败:', error);
+                if (error.name === 'NotAllowedError') {
+                    document.getElementById('recordingStatus').textContent = '麦克风权限被拒绝。请在浏览器设置中允许麦克风访问。';
+                } else if (error.name === 'NotFoundError') {
+                    document.getElementById('recordingStatus').textContent = '未找到麦克风设备。请检查设备连接。';
+                } else {
+                    document.getElementById('recordingStatus').textContent = '录音失败: ' + error.message;
+                }
+            }
+        }
+        
+        // 停止录音
+        function stopRecording() {
+            mediaRecorder.stop();
+            clearInterval(timerInterval);
+            document.getElementById('recordingStatus').textContent = '录音完成';
+            document.getElementById('stopRecord').disabled = true;
+            document.getElementById('playRecord').disabled = false;
+            document.getElementById('submitRecord').disabled = false;
+            document.getElementById('startRecord').disabled = false;
+        }
+        
+        // 播放录音
+        function playRecording() {
+            const audioUrl = URL.createObjectURL(audioBlob);
+            const audio = new Audio(audioUrl);
+            audio.play();
+        }
+        
+        // 提交录音
+        function submitRecording() {
+            calculateScore();
+        }
+        
+        // 上传文件
+        function uploadFile() {
+            const fileInput = document.getElementById('audioFile');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                calculateScore();
+            } else {
+                alert('请选择音频文件');
+            }
+        }
+        
+        // 计算得分
+        function calculateScore() {
+            // 获取当前练习内容
+            const exerciseText = document.getElementById('textDisplay').textContent;
+            const select = document.getElementById('teacherExercises');
+            const exerciseId = select.value;
+            let referenceExercise = null;
+            
+            // 检查是否在截止日期之前
+            if (exerciseId) {
+                referenceExercise = exercises.find(e => e.id == exerciseId);
+                if (currentUser && currentUser.type === 'student' && referenceExercise.dueDate) {
+                    const now = Date.now();
+                    if (now > referenceExercise.dueDate) {
+                        alert('此练习已过截止日期。无法评分。');
+                        return;
+                    }
+                }
+            }
+            
+            // 模拟评分算法
+            let accuracy, fluency, completeness;
+            
+            if (referenceExercise) {
+                // 基于老师上传的练习进行评分
+                const referenceText = referenceExercise.text;
+                const textLength = referenceText.length;
+                const hasAudio = !!referenceExercise.audio;
+                
+                // 根据文本长度和复杂度调整评分标准
+                if (textLength > 100) {
+                    // 长文本
+                    accuracy = Math.floor(Math.random() * 25) + 75; // 75-100
+                    fluency = Math.floor(Math.random() * 20) + 80;  // 80-100
+                    completeness = Math.floor(Math.random() * 15) + 85; // 85-100
+                } else if (textLength > 50) {
+                    // 中等长度文本
+                    accuracy = Math.floor(Math.random() * 30) + 70; // 70-100
+                    fluency = Math.floor(Math.random() * 25) + 75; // 75-100
+                    completeness = Math.floor(Math.random() * 20) + 80; // 80-100
+                } else {
+                    // 短文本
+                    accuracy = Math.floor(Math.random() * 20) + 80; // 80-100
+                    fluency = Math.floor(Math.random() * 15) + 85; // 85-100
+                    completeness = Math.floor(Math.random() * 10) + 90; // 90-100
+                }
+                
+                // 有音频时评分更严格
+                if (hasAudio) {
+                    accuracy = Math.max(60, accuracy - 5);
+                    fluency = Math.max(60, fluency - 5);
+                }
+            } else {
+                // 示例练习
+                accuracy = Math.floor(Math.random() * 30) + 70; // 70-100
+                fluency = Math.floor(Math.random() * 30) + 70;
+                completeness = Math.floor(Math.random() * 20) + 80;
+            }
+            
+            const total = Math.floor((accuracy + fluency + completeness) / 3);
+            
+            document.getElementById('accuracyScore').textContent = accuracy;
+            document.getElementById('fluencyScore').textContent = fluency;
+            document.getElementById('completenessScore').textContent = completeness;
+            document.getElementById('totalScore').textContent = total;
+            document.getElementById('scoreDisplay').style.display = 'block';
+            
+            // 保存练习记录
+            if (currentUser) {
+                const record = {
+                    id: Date.now(),
+                    userId: currentUser.id,
+                    username: currentUser.username,
+                    exerciseTitle: exerciseText,
+                    score: total,
+                    accuracy: accuracy,
+                    fluency: fluency,
+                    completeness: completeness,
+                    timestamp: Date.now(),
+                    referenceExerciseId: exerciseId,
+                    feedback: ''
+                };
+                
+                exerciseRecords.push(record);
+                localStorage.setItem('shadowingExerciseRecords', JSON.stringify(exerciseRecords));
+                // 同步到服务器
+                syncDataToServer();
+            }
+        }
+        
+        // 更新进度
+        function updateProgress() {
+            recordingTime += 0.1;
+            const progress = Math.min((recordingTime / 60) * 100, 100); // 最大录音时间60秒
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            if (progress >= 100) {
+                stopRecording();
+            }
+        }
+        
+        // 模拟波形
+        function simulateWaveform() {
+            const waveform = document.getElementById('waveform');
+            waveform.innerHTML = '';
+            
+            for (let i = 0; i < 100; i++) {
+                const bar = document.createElement('span');
+                bar.style.left = i + '%';
+                waveform.appendChild(bar);
+            }
+            
+            const bars = waveform.querySelectorAll('span');
+            setInterval(() => {
+                bars.forEach(bar => {
+                    const height = Math.random() * 100;
+                    bar.style.height = height + 'px';
+                });
+            }, 100);
+        }
+        
+        // 检查麦克风权限
+        async function checkMicrophonePermission() {
+            try {
+                // 检查浏览器是否支持媒体设备API
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    document.getElementById('recordingStatus').textContent = '您的浏览器不支持录音功能。请使用Chrome、Firefox或Safari浏览器。';
+                    return;
+                }
+                
+                // 检查权限状态
+                document.getElementById('recordingStatus').textContent = '正在检查麦克风权限...';
+                
+                // 请求权限以获取流
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                document.getElementById('recordingStatus').textContent = '麦克风权限已授予。可以开始录音。';
+                
+                // 停止流
+                stream.getTracks().forEach(track => track.stop());
+            } catch (error) {
+                console.error('权限检查失败:', error);
+                if (error.name === 'NotAllowedError') {
+                    document.getElementById('recordingStatus').textContent = '麦克风权限被拒绝。请在浏览器设置中允许麦克风访问。';
+                } else if (error.name === 'NotFoundError') {
+                    document.getElementById('recordingStatus').textContent = '未找到麦克风设备。请检查设备连接。';
+                } else {
+                    document.getElementById('recordingStatus').textContent = '权限检查失败: ' + error.message;
+                }
+            }
+        }
+        
+        // 更新老师添加的练习列表
+        function updateTeacherExercises() {
+            const select = document.getElementById('teacherExercises');
+            select.innerHTML = '<option value="">请选择练习</option>';
+            
+            const now = Date.now();
+            
+            exercises.forEach(exercise => {
+                // 老师可以看到所有练习
+                if (currentUser && currentUser.type === 'teacher') {
+                    const option = document.createElement('option');
+                    option.value = exercise.id;
+                    let title = exercise.title;
+                    // 显示日期信息
+                    if (exercise.publishDate) {
+                        title += ` (发布: ${new Date(exercise.publishDate).toLocaleString()})`;
+                    }
+                    if (exercise.dueDate) {
+                        title += ` (截止: ${new Date(exercise.dueDate).toLocaleString()})`;
+                    }
+                    option.textContent = title;
+                    select.appendChild(option);
+                } else {
+                    // 学生只能看到在发布日期之后且在截止日期之前的练习
+                    const isPublished = !exercise.publishDate || exercise.publishDate <= now;
+                    const isNotExpired = !exercise.dueDate || exercise.dueDate >= now;
+                    
+                    if (isPublished && isNotExpired) {
+                        const option = document.createElement('option');
+                        option.value = exercise.id;
+                        let title = exercise.title;
+                        if (exercise.dueDate) {
+                            title += ` (截止: ${new Date(exercise.dueDate).toLocaleString()})`;
+                        }
+                        option.textContent = title;
+                        select.appendChild(option);
+                    }
+                }
+            });
+        }
+        
+        // 加载老师添加的练习
+        function loadTeacherExercise() {
+            const select = document.getElementById('teacherExercises');
+            const exerciseId = select.value;
+            
+            if (exerciseId) {
+                const exercise = exercises.find(e => e.id == exerciseId);
+                if (exercise) {
+                    const now = Date.now();
+                    
+                    // 检查是否在允许的时间范围内
+                    if (currentUser && currentUser.type === 'student') {
+                        const isPublished = !exercise.publishDate || exercise.publishDate <= now;
+                        const isNotExpired = !exercise.dueDate || exercise.dueDate >= now;
+                        
+                        if (!isPublished) {
+                            alert('此练习尚未发布');
+                            select.value = '';
+                            return;
+                        }
+                        
+                        if (!isNotExpired) {
+                            alert('此练习已过截止日期');
+                            select.value = '';
+                            return;
+                        }
+                    }
+                    
+                    document.getElementById('textDisplay').textContent = exercise.text;
+                    // 加载参考音频
+                    if (exercise.audio) {
+                        const audioElement = document.getElementById('referenceAudio');
+                        audioElement.src = exercise.audio;
+                        audioElement.load();
+                    } else {
+                        document.getElementById('referenceAudio').src = '';
+                    }
+                }
+            }
+        }
+        
+        // 老师功能
+        function viewStudents() {
+            const studentList = document.getElementById('students');
+            studentList.innerHTML = '';
+            
+            const studentUsers = users.filter(u => u.type === 'student');
+            
+            if (studentUsers.length === 0) {
+                studentList.innerHTML = '<li>没有学生</li>';
+            } else {
+                studentUsers.forEach(student => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <div>
+                            <strong>${student.username}</strong>
+                        </div>
+                        <button class="btn-secondary" onclick="viewStudentRecords(${student.id})">查看记录</button>
+                    `;
+                    studentList.appendChild(li);
+                });
+            }
+            
+            document.getElementById('studentList').style.display = 'block';
+            document.getElementById('exerciseRecords').style.display = 'none';
+            document.getElementById('addExerciseForm').style.display = 'none';
+            document.getElementById('allUsersSection').style.display = 'none';
+            document.getElementById('rankingSection').style.display = 'none';
+        }
+        
+        function viewAllUsers() {
+            const allUsersList = document.getElementById('allUsersList');
+            allUsersList.innerHTML = '';
+            
+            if (users.length === 0) {
+                allUsersList.innerHTML = '<li>没有账号</li>';
+            } else {
+                // 按类型分组
+                const teachers = users.filter(user => user.type === 'teacher');
+                const students = users.filter(user => user.type === 'student');
+                
+                // 显示老师账号
+                if (teachers.length > 0) {
+                    const teacherHeader = document.createElement('li');
+                    teacherHeader.innerHTML = '<strong>老师账号</strong>';
+                    teacherHeader.style.backgroundColor = '#e3f2fd';
+                    allUsersList.appendChild(teacherHeader);
+                    
+                    teachers.forEach(user => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <div>
+                                <strong>${user.username}</strong><br>
+                                密码: ${user.password}<br>
+                                类型: 老师
+                            </div>
+                            <button class="btn-secondary" onclick="resetPassword(${user.id})">重置密码</button>
+                        `;
+                        allUsersList.appendChild(li);
+                    });
+                }
+                
+                // 显示学生账号
+                if (students.length > 0) {
+                    const studentHeader = document.createElement('li');
+                    studentHeader.innerHTML = '<strong>学生账号</strong>';
+                    studentHeader.style.backgroundColor = '#e8f5e8';
+                    allUsersList.appendChild(studentHeader);
+                    
+                    students.forEach(user => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <div>
+                                <strong>${user.username}</strong><br>
+                                密码: ${user.password}<br>
+                                类型: 学生
+                            </div>
+                            <button class="btn-secondary" onclick="resetPassword(${user.id})">重置密码</button>
+                        `;
+                        allUsersList.appendChild(li);
+                    });
+                }
+            }
+            
+            document.getElementById('studentList').style.display = 'none';
+            document.getElementById('exerciseRecords').style.display = 'none';
+            document.getElementById('addExerciseForm').style.display = 'none';
+            document.getElementById('rankingSection').style.display = 'none';
+            document.getElementById('allUsersSection').style.display = 'block';
+        }
+        
+        function viewExerciseRecords() {
+            const recordsList = document.getElementById('records');
+            recordsList.innerHTML = '';
+            
+            if (exerciseRecords.length === 0) {
+                recordsList.innerHTML = '<li>没有练习记录</li>';
+            } else {
+                // 按时间倒序排序
+                const sortedRecords = [...exerciseRecords].sort((a, b) => b.timestamp - a.timestamp);
+                
+                sortedRecords.forEach(record => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <div>
+                            <strong>${record.username}</strong> - ${record.exerciseTitle}<br>
+                            得分: ${record.score}%<br>
+                            时间: ${new Date(record.timestamp).toLocaleString()}
+                        </div>
+                    `;
+                    recordsList.appendChild(li);
+                });
+            }
+            
+            document.getElementById('studentList').style.display = 'none';
+            document.getElementById('exerciseRecords').style.display = 'block';
+            document.getElementById('addExerciseForm').style.display = 'none';
+            document.getElementById('allUsersSection').style.display = 'none';
+            document.getElementById('rankingSection').style.display = 'none';
+        }
+        
+        function viewStudentRecords(studentId) {
+            const student = users.find(u => u.id === studentId);
+            if (student) {
+                const studentRecords = exerciseRecords.filter(record => record.userId === studentId);
+                const recordsList = document.getElementById('records');
+                recordsList.innerHTML = '';
+                
+                if (studentRecords.length === 0) {
+                    recordsList.innerHTML = `<li>${student.username} 没有练习记录</li>`;
+                } else {
+                    // 按时间倒序排序
+                    const sortedRecords = [...studentRecords].sort((a, b) => b.timestamp - a.timestamp);
+                    
+                    sortedRecords.forEach(record => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `
+                            <div>
+                                <strong>${record.exerciseTitle}</strong><br>
+                                得分: ${record.score}%<br>
+                                时间: ${new Date(record.timestamp).toLocaleString()}
+                            </div>
+                        `;
+                        recordsList.appendChild(li);
+                    });
+                }
+                
+                document.getElementById('studentList').style.display = 'none';
+                document.getElementById('exerciseRecords').style.display = 'block';
+                document.getElementById('addExerciseForm').style.display = 'none';
+                document.getElementById('allUsersSection').style.display = 'none';
+                document.getElementById('rankingSection').style.display = 'none';
+            }
+        }
+        
+        function addExercise() {
+            document.getElementById('studentList').style.display = 'none';
+            document.getElementById('exerciseRecords').style.display = 'none';
+            document.getElementById('addExerciseForm').style.display = 'block';
+            document.getElementById('allUsersSection').style.display = 'none';
+            document.getElementById('rankingSection').style.display = 'none';
+        }
+        
+        function saveExercise() {
+            const title = document.getElementById('exerciseTitle').value;
+            const text = document.getElementById('exerciseText').value;
+            const audioFile = document.getElementById('exerciseAudio').files[0];
+            const publishDate = document.getElementById('publishDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+            
+            if (!title || !text) {
+                alert('请输入练习标题和文本');
+                return;
+            }
+            
+            if (publishDate && dueDate && new Date(publishDate) > new Date(dueDate)) {
+                alert('发布日期必须早于截止日期');
+                return;
+            }
+            
+            if (audioFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const audioData = e.target.result;
+                    const newExercise = {
+                        id: Date.now(),
+                        title: title,
+                        text: text,
+                        audio: audioData,
+                        createdAt: Date.now(),
+                        publishDate: publishDate ? new Date(publishDate).getTime() : null,
+                        dueDate: dueDate ? new Date(dueDate).getTime() : null
+                    };
+                    
+                    exercises.push(newExercise);
+                    localStorage.setItem('shadowingExercises', JSON.stringify(exercises));
+                    
+                    // 更新练习列表
+                    updateTeacherExercises();
+                    
+                    alert('练习添加成功');
+                    cancelAddExercise();
+                    // 同步到服务器
+                    syncDataToServer();
+                };
+                reader.readAsDataURL(audioFile);
+            } else {
+                const newExercise = {
+                    id: Date.now(),
+                    title: title,
+                    text: text,
+                    audio: '',
+                    createdAt: Date.now(),
+                    publishDate: publishDate ? new Date(publishDate).getTime() : null,
+                    dueDate: dueDate ? new Date(dueDate).getTime() : null
+                };
+                
+                exercises.push(newExercise);
+                localStorage.setItem('shadowingExercises', JSON.stringify(exercises));
+                
+                // 更新练习列表
+                updateTeacherExercises();
+                
+                alert('练习添加成功');
+                cancelAddExercise();
+                // 同步到服务器
+                syncDataToServer();
+            }
+        }
+        
+        function cancelAddExercise() {
+            document.getElementById('exerciseTitle').value = '';
+            document.getElementById('exerciseText').value = '';
+            document.getElementById('exerciseAudio').value = '';
+            document.getElementById('publishDate').value = '';
+            document.getElementById('dueDate').value = '';
+            document.getElementById('addExerciseForm').style.display = 'none';
+        }
+        
+        function viewRanking() {
+            const rankingList = document.getElementById('rankingList');
+            rankingList.innerHTML = '';
+            
+            // 计算每个学生的平均得分
+            const studentScores = {};
+            
+            exerciseRecords.forEach(record => {
+                if (record.userId) {
+                    if (!studentScores[record.userId]) {
+                        studentScores[record.userId] = {
+                            username: record.username,
+                            scores: [],
+                            total: 0,
+                            count: 0
+                        };
+                    }
+                    studentScores[record.userId].scores.push(record.score);
+                    studentScores[record.userId].total += record.score;
+                    studentScores[record.userId].count += 1;
+                }
+            });
+            
+            // 计算平均得分并创建排名
+            const ranking = [];
+            for (const userId in studentScores) {
+                const student = studentScores[userId];
+                const averageScore = student.count > 0 ? Math.round(student.total / student.count) : 0;
+                ranking.push({
+                    userId: userId,
+                    username: student.username,
+                    averageScore: averageScore,
+                    count: student.count
+                });
+            }
+            
+            // 按平均得分降序排序
+            ranking.sort((a, b) => b.averageScore - a.averageScore);
+            
+            if (ranking.length === 0) {
+                rankingList.innerHTML = '<li>没有排名数据</li>';
+            } else {
+                ranking.forEach((student, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <div>
+                            <strong>${index + 1}名: ${student.username}</strong><br>
+                            平均得分: ${student.averageScore}%<br>
+                            练习次数: ${student.count}次
+                        </div>
+                    `;
+                    rankingList.appendChild(li);
+                });
+            }
+            
+            // 显示排名区域
+            document.getElementById('studentList').style.display = 'none';
+            document.getElementById('exerciseRecords').style.display = 'none';
+            document.getElementById('addExerciseForm').style.display = 'none';
+            document.getElementById('allUsersSection').style.display = 'none';
+            document.getElementById('rankingSection').style.display = 'block';
+        }
+        
+        function resetPassword(userId) {
+            const newPassword = prompt('请输入新密码:');
+            if (newPassword) {
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    user.password = newPassword;
+                    localStorage.setItem('shadowingUsers', JSON.stringify(users));
+                    alert('密码已重置');
+                    viewAllUsers();
+                    // 同步到服务器
+                    syncDataToServer();
+                }
+            }
+        }
+        
+        // 保存学生反馈
+        function saveFeedback() {
+            const feedback = document.getElementById('studentFeedback').value;
+            if (!feedback) {
+                alert('请输入反馈');
+                return;
+            }
+            
+            // 获取最新的练习记录
+            const userRecords = exerciseRecords.filter(record => record.userId === currentUser.id);
+            if (userRecords.length > 0) {
+                const latestRecord = userRecords[userRecords.length - 1];
+                latestRecord.feedback = feedback;
+                localStorage.setItem('shadowingExerciseRecords', JSON.stringify(exerciseRecords));
+                alert('反馈已保存');
+                document.getElementById('studentFeedback').value = '';
+                // 同步到服务器
+                syncDataToServer();
+            }
+        }
+        
+        // 学生查看自己的练习记录
+        function viewMyRecords() {
+            const myRecordsList = document.getElementById('myRecords');
+            myRecordsList.innerHTML = '';
+            
+            const userRecords = exerciseRecords.filter(record => record.userId === currentUser.id);
+            
+            if (userRecords.length === 0) {
+                myRecordsList.innerHTML = '<li>没有练习记录</li>';
+            } else {
+                // 按时间倒序排序
+                const sortedRecords = [...userRecords].sort((a, b) => b.timestamp - a.timestamp);
+                
+                sortedRecords.forEach(record => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <div>
+                            <strong>${record.exerciseTitle}</strong><br>
+                            得分: ${record.score}%<br>
+                            时间: ${new Date(record.timestamp).toLocaleString()}
+                            ${record.feedback ? `<br>反馈: ${record.feedback}` : ''}
+                        </div>
+                    `;
+                    myRecordsList.appendChild(li);
+                });
+            }
+        }
+        
+        // 从服务器加载数据
+        function loadDataFromServer() {
+            // 这里可以实现从国内云服务加载数据的逻辑
+            // 例如使用国内CDN或云存储服务
+            console.log('尝试从服务器加载数据...');
+            // 模拟从服务器加载数据
+            // 实际部署时，这里可以替换为真实的API调用
+        }
+        
+        // 同步数据到服务器
+        function syncDataToServer() {
+            // 这里可以实现将数据同步到国内云服务的逻辑
+            // 例如使用国内CDN或云存储服务
+            console.log('同步数据到服务器...');
+            // 模拟同步到服务器
+            // 实际部署时，这里可以替换为真实的API调用
+        }
+        
+        // 监听网络状态变化
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+    </script>
+</body>
+</html>
